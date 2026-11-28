@@ -588,6 +588,14 @@ class Handler(BaseHTTPRequestHandler):
         )
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        # This console renders no script at all (script-src 'none' above), so
+        # it has no use for any of these browser features either. Declaring
+        # them off keeps the header set consistent with the other apps in this
+        # account, which was the only one of the five missing it.
+        self.send_header(
+            "Permissions-Policy",
+            "camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=(), usb=()",
+        )
         self.send_header("Cache-Control", "no-store")
         for name, value in (extra_headers or []):
             self.send_header(name, value)
