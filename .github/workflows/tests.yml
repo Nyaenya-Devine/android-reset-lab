@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [ main ]
 
+# Least privilege: this job only checks out code and runs pytest. Without a
+# permissions block the GITHUB_TOKEN inherits the repository default, which may
+# be read/write — the workflow needs nothing beyond reading the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest

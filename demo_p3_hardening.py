@@ -5,6 +5,7 @@ Simulation only, no real devices
 """
 import os
 import sys
+import hashlib
 import shutil
 import json
 
@@ -110,12 +111,19 @@ print("-" * 70)
 shutil.rmtree("data", ignore_errors=True)
 authentication.create_user("mfa_user", "StrongPass!123", "admin")
 secret = authentication.enable_totp("mfa_user")
-print(f"  Enabled TOTP for mfa_user, secret: {secret}")
+# The secret is the second factor: anyone who reads it can generate valid codes
+# forever. This demo runs locally, but a demo is how people learn habits, and
+# printing it sets the wrong one. Only its length and a fingerprint are shown —
+# enough to see that one was generated and is 32 chars, without copying it into
+# terminal scrollback or a shell history file.
+print(f"  Enabled TOTP for mfa_user, secret: <redacted, {len(secret)} chars, "
+      f"sha256-prefix {hashlib.sha256(secret.encode()).hexdigest()[:8]}>")
 uri = authentication.get_totp_uri("mfa_user")
-print(f"  otpauth URI (for QR): {uri[:60]}...")
+# Same reasoning for the otpauth URI: it embeds the secret in a query string.
+print(f"  otpauth URI generated: {uri.split('?')[0]}?<redacted>")
 
 code = authentication.get_totp_code(secret)
-print(f"  Current TOTP code: {code}")
+print(f"  Current TOTP code: <redacted, {len(code)} digits>")
 
 ok, msg = authentication.login("mfa_user", "StrongPass!123", totp_code=code)
 print(f"  Login with valid code: ok={ok}, msg={msg} ✅" if ok else f"  Login with valid code: {ok} ❌")
